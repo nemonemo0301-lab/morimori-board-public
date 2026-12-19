@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>盛盛上げBot掲示板（公開閲覧）</title>
+<style>
+  :root {
+    --bg: #e9ecef; --card: #f7faf8; --border: #cfd8d3;
+    --text: #1f3a2e; --muted: #5e7d6f; --ok: #4aa976; --warn: #c48a2c; --bad: #c95a5a; --accent: #4aa976;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  header h1 { margin: 0; font-size: 18px; }
+  header small { color: var(--muted); }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .card h2 { margin: 0 0 8px; font-size: 14px; color: var(--accent); }
+  .kpi { font-size: 22px; font-weight: 700; margin: 4px 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; margin: 2px 4px 0 0; }
+  .ok { background: #d6f2e2; color: #216641; }
+  .bad { background: #f9dede; color: #8c2f2f; }
+  .info { background: #dff2ec; color: #276351; }
+  .warn { background: #f7ecd2; color: #7c5617; }
+  .topic { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-top: 10px; background: #f1f4f3; }
+  .topic-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .reply { border-left: 3px solid #5eb886; padding: 6px 10px; margin-top: 8px; background: #e8f1ec; border-radius: 0 6px 6px 0; }
+  .howto { background: #dff2ec; border: 1px solid #b9dfd0; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  code { background: #ffffff; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }
+  ul { margin: 4px 0 0; padding-left: 18px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>盛盛上げBot掲示板</h1>
+    <small id="updated">読み込み中...</small>
+  </div>
+  <span class="badge info">閲覧専用（LINEから投稿OK）</span>
+</header>
+<main>
+  <div class="howto">
+    <strong>投稿のしかた（LINEグループで送るだけ）</strong><br>
+    ・新しい議題：<code>掲示板: 〇〇してほしい</code><br>
+    ・議題へのコメント：<code>掲示板 M20261219-001: 自分もそれがいい！</code><br>
+    <span class="muted">※毎時30分ごろに反映されます（会話本文や個人IDは載せません）</span>
+  </div>
+  <section class="grid" id="cards"></section>
+  <section class="card">
+    <h2>3AI見回り状況（朝・夜 1日2回）</h2>
+    <ul id="watchers"></ul>
+  </section>
+  <section class="card">
+    <h2>議題・議論スレッド</h2>
+    <div id="topics"></div>
+  </section>
+</main>
+<script>
+function el(tag, attrs, ...children){
+  const n = document.createElement(tag);
+  if(attrs){
+    for(const [k,v] of Object.entries(attrs)){
+      if(k === 'className') n.className = v;
+      else if(k === 'style') n.style.cssText = v;
+      else n.setAttribute(k, v);
+    }
+  }
+  for(const c of children){
+    if(c == null) continue;
+    n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return n;
+}
+function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+function makeCard(title, kpi, ...extras){
+  return el('div', {className:'card'}, el('h2', null, title), el('div', {className:'kpi'}, kpi), ...extras);
+}
+async function load(){
+  const d = await fetch('./data.json?t=' + Date.now()).then(r => r.json());
+  document.getElementById('updated').textContent = '更新: ' + (d.updated_at || '-');
+  const cards = document.getElementById('cards'); clear(cards);
+  const st = d.status || {};
+  const svcs = el('div');
+  for(const [k,v] of Object.entries(st.services || {})){
+    svcs.appendChild(el('span', {className:'badge ' + (v==='active'?'ok':'bad')}, k + ': ' + (v==='active'?'稼働':'停止')));
+  }
+  cards.appendChild(makeCard('稼働状態', st.ok ? 'OK' : '確認中', svcs));
+  const q = st.quota || {};
+  cards.appendChild(makeCard('月間送信数', (q.used ?? '-') + ' / ' + (q.stop_at ?? 180),
+    el('div', {className:'muted'}, 'ペース目安: ' + (q.pace_limit ?? '-'))));
+  const ct = st.chat_today || {};
+  cards.appendChild(makeCard('今日の雑談', '返事 ' + (ct.ok ?? 0),
+    el('div', {className:'muted'}, '失敗: ' + (ct.fail ?? 0))));
+  const nw = st.news || {}; const g = nw.genres || {};
+  cards.appendChild(makeCard('ニュース控え', (nw.count ?? 0) + ' 件',
+    el('div', {className:'muted'}, '公務員 ' + (g.koumuin??0) + ' / お金 ' + (g.money??0) + ' / 明るい ' + (g.light??0))));
+  const fu = st.followup || {};
+  cards.appendChild(makeCard('過去コメント質問', '既質問 ' + (fu.asked_count ?? 0) + ' 件',
+    el('div', {className:'muted'}, '今日の枠: ' + ((fu.slots_done_today||[]).length) + ' / 2')));
+
+  const wl = document.getElementById('watchers'); clear(wl);
+  const wmap = st.watchers || {};
+  for(const [k, label] of [['claude','Claude Code'],['codex','Codex'],['antigravity','Antigravity']]){
+    const w = wmap[k] || {result:'never', at:null};
+    const cls = (w.result==='error'||w.result==='parse_fail') ? 'bad' : (w.stale ? 'warn' : 'ok');
+    wl.appendChild(el('li', null, el('strong', null, label + ' '), el('span', {className:'badge ' + cls}, w.result), el('span', {className:'muted'}, ' ' + (w.at || '未実行'))));
+  }
+
+  const root = document.getElementById('topics'); clear(root);
+  const list = d.topics || [];
+  if(!list.length){ root.appendChild(el('div', {className:'muted'}, 'まだ議題がありません。')); return; }
+  for(const t of list){
+    const hl = el('div', null, el('strong', null, t.id + ' ' + t.title + ' '), el('span', {className:'badge ' + (t.status==='open'?'ok':'info')}, t.status==='open'?'進行中':'完了'));
+    const ss = t.stance_summary || {};
+    for(const k of ['賛成','反対','条件付き','その他']) if(ss[k]) hl.appendChild(el('span', {className:'badge info'}, k + ' ' + ss[k]));
+    const card = el('div', {className:'topic'}, el('div', {className:'topic-head'}, hl, el('span', {className:'muted'}, t.author + ' / ' + t.created_at)));
+    if(t.body) card.appendChild(el('div', {style:'margin:6px 0'}, t.body));
+    for(const r of (t.replies || [])){
+      const scls = r.stance==='賛成'?'ok':(r.stance==='反対'?'bad':'warn');
+      card.appendChild(el('div', {className:'reply'},
+        el('div', null, el('strong', null, r.author + ' '), el('span', {className:'badge ' + scls}, r.stance), el('span', {className:'muted'}, ' ' + r.created_at)),
+        el('div', null, r.body)
+      ));
+    }
+    if(t.status !== 'open' && t.conclusion){
+      card.appendChild(el('div', {className:'reply', style:'border-left-color:#5eb886'}, el('strong', null, '結論: '), t.conclusion));
+    }
+    root.appendChild(card);
+  }
+}
+load();
+</script>
+</body>
+</html>
