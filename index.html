@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>盛盛上げBot掲示板（公開閲覧）</title>
+<title>盛盛上げBot掲示板（公開閲覧・投稿）</title>
 <style>
   :root {
     --bg: #e9ecef; --card: #f7faf8; --border: #cfd8d3;
@@ -26,10 +26,18 @@
   .bad { background: #f9dede; color: #8c2f2f; }
   .info { background: #dff2ec; color: #276351; }
   .warn { background: #f7ecd2; color: #7c5617; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  button { background: #5eb886; color: #ffffff; border: 0; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  button.sec { background: #dceee4; color: #244737; }
+  input, textarea, select { background: #ffffff; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; width: 100%; font-family: inherit; }
+  textarea { min-height: 60px; resize: vertical; }
   .topic { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-top: 10px; background: #f1f4f3; }
   .topic-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .reply { border-left: 3px solid #5eb886; padding: 6px 10px; margin-top: 8px; background: #e8f1ec; border-radius: 0 6px 6px 0; }
   .howto { background: #dff2ec; border: 1px solid #b9dfd0; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+  .msg-ok { color: #216641; font-size: 12px; font-weight: 600; }
+  .msg-err { color: #8c2f2f; font-size: 12px; font-weight: 600; }
   code { background: #ffffff; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }
   ul { margin: 4px 0 0; padding-left: 18px; font-size: 12px; }
 </style>
@@ -40,19 +48,22 @@
     <h1>盛盛上げBot掲示板</h1>
     <small id="updated">読み込み中...</small>
   </div>
-  <span class="badge info">閲覧専用（LINEから投稿OK）</span>
+  <span class="badge info">メンバー閲覧・投稿</span>
 </header>
 <main>
   <div class="howto">
-    <strong>投稿のしかた（LINEグループで送るだけ）</strong><br>
-    ・新しい議題：<code>掲示板: 〇〇してほしい</code><br>
-    ・議題へのコメント：<code>掲示板 M20261219-001: 自分もそれがいい！</code><br>
-    <span class="muted">※毎時30分ごろに反映されます（会話本文や個人IDは載せません）</span>
+    <strong>投稿のしかた</strong><br>
+    ・このページの下のフォーム（合言葉あり）、または LINEグループで <code>掲示板: 内容</code> / <code>掲示板 M番号: 内容</code><br>
+    <span class="muted">※約10分おきに反映されます（会話本文や個人IDは載せません）</span>
   </div>
   <section class="grid" id="cards"></section>
   <section class="card">
     <h2>3AI見回り状況（朝・夜 1日2回）</h2>
     <ul id="watchers"></ul>
+  </section>
+  <section class="card" id="newTopicCard" style="display:none">
+    <h2>新しい議題を投げる</h2>
+    <div style="display:grid;gap:8px" id="newTopicBox"></div>
   </section>
   <section class="card">
     <h2>議題・議論スレッド</h2>
@@ -60,12 +71,20 @@
   </section>
 </main>
 <script>
+const LS_PASS = 'morimori_board_pass';
+const LS_NAME = 'morimori_board_name';
+let POST_URL = '';
+
 function el(tag, attrs, ...children){
   const n = document.createElement(tag);
   if(attrs){
     for(const [k,v] of Object.entries(attrs)){
       if(k === 'className') n.className = v;
       else if(k === 'style') n.style.cssText = v;
+      else if(k === 'type') n.type = v;
+      else if(k === 'checked') n.checked = !!v;
+      else if(k === 'value') n.value = v;
+      else if(k.startsWith('on')) n.addEventListener(k.slice(2), v);
       else n.setAttribute(k, v);
     }
   }
@@ -79,8 +98,47 @@ function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); 
 function makeCard(title, kpi, ...extras){
   return el('div', {className:'card'}, el('h2', null, title), el('div', {className:'kpi'}, kpi), ...extras);
 }
+async function submitPost(payload, msgEl, btn){
+  msgEl.className = 'muted'; msgEl.textContent = '送信中...'; btn.disabled = true;
+  try {
+    const r = await fetch(POST_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload)});
+    const d = await r.json();
+    if(d.ok){
+      msgEl.className = 'msg-ok';
+      msgEl.textContent = '送信しました！最大10分ほどでこのページに反映されます。';
+      return true;
+    }
+    msgEl.className = 'msg-err'; msgEl.textContent = d.error || '送信に失敗しました。';
+  } catch {
+    msgEl.className = 'msg-err'; msgEl.textContent = '通信に失敗しました。少し待って再試行してください。';
+  } finally { btn.disabled = false; }
+  return false;
+}
+function buildNewTopicForm(){
+  const card = document.getElementById('newTopicCard');
+  const box = document.getElementById('newTopicBox'); clear(box);
+  if(!POST_URL){ card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  const nameIn = el('input', {maxlength:'24', placeholder:'名前（空欄なら「メンバー」）', style:'max-width:220px', value: localStorage.getItem(LS_NAME) || ''});
+  const passIn = el('input', {type:'password', maxlength:'64', placeholder:'合言葉（必須）', style:'max-width:200px', value: localStorage.getItem(LS_PASS) || ''});
+  const saveChk = el('input', {type:'checkbox', style:'width:auto', checked: !!localStorage.getItem(LS_PASS)});
+  const titleIn = el('input', {maxlength:'80', placeholder:'議題タイトル（例：朝のお知らせは何時ごろがいい？）'});
+  const bodyIn = el('textarea', {maxlength:'400', placeholder:'内容・理由（個人情報やURLは書かない）'});
+  const msgEl = el('span', {className:'muted'}, '');
+  const btn = el('button', {onclick: async () => {
+    if(saveChk.checked){ localStorage.setItem(LS_PASS, passIn.value); localStorage.setItem(LS_NAME, nameIn.value); }
+    else { localStorage.removeItem(LS_PASS); }
+    const ok = await submitPost({kind:'topic', author:nameIn.value, title:titleIn.value, body:bodyIn.value, passcode:passIn.value}, msgEl, btn);
+    if(ok){ titleIn.value = ''; bodyIn.value = ''; }
+  }}, '議題を投稿');
+  box.appendChild(el('div', {className:'row'}, nameIn, passIn, el('label', {className:'muted row', style:'gap:4px'}, saveChk, '合言葉を記憶')));
+  box.appendChild(titleIn);
+  box.appendChild(bodyIn);
+  box.appendChild(el('div', {className:'row'}, btn, msgEl));
+}
 async function load(){
   const d = await fetch('./data.json?t=' + Date.now()).then(r => r.json());
+  POST_URL = (d.post_endpoint && d.post_endpoint.startsWith('https://script.google.com/macros/s/')) ? d.post_endpoint : '';
   document.getElementById('updated').textContent = '更新: ' + (d.updated_at || '-');
   const cards = document.getElementById('cards'); clear(cards);
   const st = d.status || {};
@@ -110,6 +168,8 @@ async function load(){
     wl.appendChild(el('li', null, el('strong', null, label + ' '), el('span', {className:'badge ' + cls}, w.result), el('span', {className:'muted'}, ' ' + (w.at || '未実行'))));
   }
 
+  buildNewTopicForm();
+
   const root = document.getElementById('topics'); clear(root);
   const list = d.topics || [];
   if(!list.length){ root.appendChild(el('div', {className:'muted'}, 'まだ議題がありません。')); return; }
@@ -126,7 +186,23 @@ async function load(){
         el('div', null, r.body)
       ));
     }
-    if(t.status !== 'open' && t.conclusion){
+    if(t.status === 'open' && POST_URL){
+      const nameIn = el('input', {maxlength:'24', placeholder:'名前', style:'max-width:140px', value: localStorage.getItem(LS_NAME) || ''});
+      const stanceSel = el('select', {style:'max-width:110px'}, el('option', null, 'その他'), el('option', null, '賛成'), el('option', null, '条件付き'), el('option', null, '反対'));
+      const passIn = el('input', {type:'password', maxlength:'64', placeholder:'合言葉', style:'max-width:150px', value: localStorage.getItem(LS_PASS) || ''});
+      const bodyIn = el('textarea', {maxlength:'400', placeholder:'コメントを書く（個人情報やURLは書かない）'});
+      const msgEl = el('span', {className:'muted'}, '');
+      const btn = el('button', {onclick: async () => {
+        if(passIn.value){ localStorage.setItem(LS_NAME, nameIn.value); }
+        const ok = await submitPost({kind:'reply', topic_id:t.id, author:nameIn.value, stance:stanceSel.value, body:bodyIn.value, passcode:passIn.value}, msgEl, btn);
+        if(ok){ bodyIn.value = ''; }
+      }}, 'コメント送信');
+      card.appendChild(el('div', {style:'margin-top:8px;display:grid;gap:6px'},
+        el('div', {className:'row'}, nameIn, stanceSel, passIn),
+        bodyIn,
+        el('div', {className:'row'}, btn, msgEl)
+      ));
+    } else if(t.status !== 'open' && t.conclusion){
       card.appendChild(el('div', {className:'reply', style:'border-left-color:#5eb886'}, el('strong', null, '結論: '), t.conclusion));
     }
     root.appendChild(card);
