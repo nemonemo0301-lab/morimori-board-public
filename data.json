@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T23:50:04+09:00",
+  "updated_at": "2026-12-24T00:00:04+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -12,7 +12,7 @@
     "quota": {
       "used": 129,
       "stop_at": 180,
-      "pace_limit": 153.5
+      "pace_limit": 159.4
     },
     "chat_today": {
       "ok": 0,
