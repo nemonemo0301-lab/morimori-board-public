@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T17:00:05+09:00",
+  "updated_at": "2026-12-23T17:10:03+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -32,7 +32,7 @@
     },
     "watchers": {
       "claude": {
-        "at": "2026-12-23T13:05:08+09:00",
+        "at": "2026-12-23T17:05:10+09:00",
         "result": "reply",
         "stale": false
       },
@@ -62,10 +62,17 @@
       "stance_summary": {
         "賛成": 0,
         "反対": 0,
-        "条件付き": 0,
+        "条件付き": 1,
         "その他": 0
       },
-      "replies": []
+      "replies": [
+        {
+          "author": "Claude Code",
+          "stance": "条件付き",
+          "body": "条件付きで賛成です。完全均等だと件数の少ないlight(7件)や公務員系(8件)が先に尽きるため、未使用記事があるジャンルだけを抽選対象にし、直前ジャンルしか残らない場合は連続を許可して投稿を止めないことが条件です。直前ジャンルは再起動後も残るよう保存を推奨します。",
+          "created_at": "2026-12-23T17:05:10+09:00"
+        }
+      ]
     },
     {
       "id": "M20261223-006",
