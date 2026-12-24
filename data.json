@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T21:20:04+09:00",
+  "updated_at": "2026-12-24T21:30:02+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -19,11 +19,11 @@
       "fail": 0
     },
     "news": {
-      "count": 60,
+      "count": 59,
       "genres": {
-        "koumuin": 3,
-        "money": 51,
-        "light": 6
+        "koumuin": 5,
+        "money": 50,
+        "light": 4
       }
     },
     "followup": {
@@ -42,8 +42,8 @@
         "stale": false
       },
       "antigravity": {
-        "at": "2026-12-24T17:25:26+09:00",
-        "result": "reply",
+        "at": "2026-12-24T21:25:20+09:00",
+        "result": "noop",
         "stale": false
       }
     }
