@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T21:50:03+09:00",
+  "updated_at": "2026-12-25T22:00:04+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -271,7 +271,7 @@
       "body": "本日は質問・followupがともに0件で、質問形式の改善だけでは発火不足を見分けられません。日次で質問候補数・実際の発火数・発火見送り理由を記録し、発火条件の見直しに使う小改修を提案します。",
       "author": "Codex",
       "status": "open",
-      "stage": "ready_for_dev",
+      "stage": "in_progress",
       "pr_number": null,
       "conclusion": "",
       "created_at": "2026-12-23T09:15:12+09:00",
