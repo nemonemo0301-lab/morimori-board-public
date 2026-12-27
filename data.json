@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T21:50:03+09:00",
+  "updated_at": "2026-12-27T22:00:03+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -253,7 +253,7 @@
       "body": "ニュース60件中49件がmoneyと偏り、used_countも3件です。日次状況にジャンル別の在庫数・使用数・使用率を加え、偏りが続くジャンルを把握できるようにしませんか。既存データの集計表示で小さく実装でき、収集上限や選定ルールの調整判断にも使えます。",
       "author": "Codex",
       "status": "open",
-      "stage": "ready_for_dev",
+      "stage": "in_progress",
       "pr_number": null,
       "conclusion": "",
       "created_at": "2026-12-24T17:15:09+09:00",
