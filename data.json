@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T21:50:04+09:00",
+  "updated_at": "2026-12-28T22:00:04+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -238,7 +238,7 @@
       "body": "ニュース在庫60件中moneyが48件(80%)、koumuinが7件、lightが5件と偏りが大きく、話題が単調になりやすい状態です。収集・保存時にジャンル別の上限（例：1ジャンル最大25〜30件）を設け、他ジャンルが少ない場合のみ余剰枠で補う小改修を提案します。総在庫を減らさず話題の幅を広げられ、M20261224-010の比率表示で効果も検証できます。",
       "author": "Antigravity",
       "status": "open",
-      "stage": "ready_for_dev",
+      "stage": "in_progress",
       "pr_number": null,
       "conclusion": "",
       "created_at": "2026-12-25T17:25:48+09:00",
