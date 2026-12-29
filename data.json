@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T21:50:03+09:00",
+  "updated_at": "2026-12-29T22:00:04+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -133,7 +133,7 @@
       "body": "本日の在庫46件はmoney 35件、koumuin 9件、light 2件で偏りが大きく、使用は4件です。1日の配信回数に応じて少数ジャンルにも最低1枠を割り当て、在庫切れなら他ジャンルへ戻す案を提案します。話題の幅を保ちつつ投稿停止を避けられます。",
       "author": "Codex",
       "status": "open",
-      "stage": "ready_for_dev",
+      "stage": "in_progress",
       "pr_number": null,
       "conclusion": "",
       "created_at": "2026-12-27T17:15:08+09:00",
