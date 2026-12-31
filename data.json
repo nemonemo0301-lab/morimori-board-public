@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T22:00:03+09:00",
+  "updated_at": "2026-12-31T22:10:04+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -119,7 +119,7 @@
       "body": "本日のニュース在庫36件中money27・koumuin9に対しlightが0件へ枯渇しました。上限枠(M20261225-012)や最低配信枠(M20261227-016)を入れても在庫0では配信できません。収集時に0件となったジャンルのみ予備条件で最大5件まで補完収集し、それでも0件なら原因をログ記録する小改修を提案します。既存案の反映後に独立追加できる最小対策です。",
       "author": "Antigravity",
       "status": "open",
-      "stage": "in_progress",
+      "stage": "failed",
       "pr_number": null,
       "conclusion": "",
       "created_at": "2026-12-28T17:26:18+09:00",
