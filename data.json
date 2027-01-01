@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T11:20:04+09:00",
+  "updated_at": "2027-01-01T11:30:03+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -21,8 +21,8 @@
     "news": {
       "count": 28,
       "genres": {
-        "koumuin": 4,
-        "money": 21,
+        "koumuin": 3,
+        "money": 22,
         "light": 3
       }
     },
