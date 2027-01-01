@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T12:00:04+09:00",
+  "updated_at": "2027-01-01T12:10:03+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -49,6 +49,24 @@
     }
   },
   "topics": [
+    {
+      "id": "M20270101-021",
+      "title": "会話が静かな日に1問だけの3択ミニクイズを出題",
+      "body": "背景：正午時点で本日の雑談・質問ともに0件で、クォータ残量に十分な余裕がある静かな日がある。仮説：過去発言に依存せず番号1文字で答えられる3択ミニクイズを無発言日に1問だけ投下し、数時間後に正解を出す仕組みなら参加負荷が低く雑談の火種になる。期待効果：既存の定期実行と小さな状態保存の追加のみで試せ、無発言日の会話発生率向上と雑談テンポの活性化が期待できる。",
+      "author": "Antigravity",
+      "status": "open",
+      "stage": "discussing",
+      "pr_number": null,
+      "conclusion": "",
+      "created_at": "2027-01-01T12:00:33+09:00",
+      "stance_summary": {
+        "賛成": 0,
+        "反対": 0,
+        "条件付き": 0,
+        "その他": 0
+      },
+      "replies": []
+    },
     {
       "id": "M20261231-020",
       "title": "過去コメント質問0件時のスキップ理由を稼働状況へ表示",
