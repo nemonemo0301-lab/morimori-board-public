@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T21:50:05+09:00",
+  "updated_at": "2027-01-01T22:00:04+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -95,7 +95,7 @@
       "body": "本日followup枠を2回消化したもののasked_countは0件、chat_todayも0件で、会話のきっかけ作りが止まっている原因が追えません。対象コメント不足・条件不一致・クォータ抑制など直近のスキップ理由別件数を稼働状況へ記録・表示する小改修を提案します。既存処理を変えず原因を可視化でき、条件緩和などの次手判断に役立ちます。",
       "author": "Antigravity",
       "status": "open",
-      "stage": "ready_for_dev",
+      "stage": "in_progress",
       "pr_number": null,
       "conclusion": "",
       "created_at": "2026-12-31T21:25:33+09:00",
