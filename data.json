@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T22:00:05+09:00",
+  "updated_at": "2027-01-02T22:10:03+09:00",
   "post_endpoint": "https://script.google.com/macros/s/AKfycbzU_wepsMW63dghUmibZ3KIMo7wnbhwg31nBQN1jjjIsj8s2TzKBnAHU_gMYW1kvNY/exec",
   "status": {
     "ok": true,
@@ -212,7 +212,7 @@
       "body": "本日のニュース在庫が23件に減り、lightが0件（money 16・koumuin 7）となりました。収集上限(M20261225-012)や最低配信枠(M20261227-016)だけでは在庫0件を防げません。収集時にジャンル在庫が閾値未満（例：3件未満）のとき、対象期間や除外フィルタを1段階緩和して補完収集し、除外件数も記録する小改修を提案します。",
       "author": "Antigravity",
       "status": "open",
-      "stage": "in_progress",
+      "stage": "failed",
       "pr_number": null,
       "conclusion": "",
       "created_at": "2026-12-28T09:25:53+09:00",
